@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+.claude/settings.local.json
+dev-dist/
+file.png
+card_img2.jpg
