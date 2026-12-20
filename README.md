@@ -8,7 +8,7 @@
 
 如果你使用 Codex、Claude Code 或其他能讀取本機檔案、執行終端機指令的 Agent，可以照下面的方式操作。想自己執行指令，直接從第 1 節開始。
 
-1. 先依第 1 節註冊 Cloudflare 並驗證信箱，再[下載程式 ZIP](https://github.com/Alan47495/giftcard-wallet-demo/archive/refs/heads/main.zip)，解壓縮到英文路徑，例如 `C:\wallet`。
+1. 先依第 1 節註冊 Cloudflare 並驗證信箱，再依第 2 節前三步安裝工具並用 Git 取得程式。
 2. 用 Agent 開啟含有 `package.json` 和 `wrangler.toml` 的資料夾，貼上以下提示詞。
 
 ```text
@@ -35,11 +35,18 @@
 2. 進入自己的帳戶，開啟 **Workers & Pages**。若看到設定 workers.dev 子網域的提示，選一個尚未使用的英文名稱並確認。也可以等第一次部署時跟著提示建立。使用 workers.dev 就能取得 HTTPS 網址，不必購買網域或移轉 DNS。
 3. 確認帳戶內沒有名為 giftcard 的 Worker 或 D1 資料庫。若已有同名服務，先看下方「名稱衝突」，以免改到既有資料。無須在後台先建立範例 Worker。
 
-## 2　下載程式和安裝工具
+## 2　安裝工具並用 Git 取得程式
 
 1. 從 [Node.js 官網](https://nodejs.org/en/download) 安裝 Node.js 24 LTS，保留 npm。安裝後重開終端機。
-2. [下載程式 ZIP](https://github.com/Alan47495/giftcard-wallet-demo/archive/refs/heads/main.zip)，或按本頁上方綠色 **Code → Download ZIP**。不需要 GitHub 帳號或 Git。
-3. 解壓縮，將含有 package.json 和 wrangler.toml 的那一層資料夾放在英文路徑，例如 C:\wallet。用檔案總管打開該層，在網址列輸入 powershell 按 Enter。
+2. 安裝 [Git](https://git-scm.com/downloads)。安裝完成後，開啟一個可寫入、路徑全為英文的資料夾，在檔案總管網址列輸入 powershell 並按 Enter。macOS 或 Linux 請在該目錄開啟終端機。
+3. 依序執行下列指令。Git 會建立 wallet 資料夾，進入後應看見 package.json 和 wrangler.toml。使用 Agent 的人可在這裡接回上方教學。
+
+```sh
+git --version
+git clone https://github.com/Alan47495/giftcard-wallet-demo.git wallet
+cd wallet
+```
+
 4. 下列指令以 Windows PowerShell 為例，請逐行執行，遇到錯誤先停下來。macOS 或 Linux 請在同一層開啟終端機，將 npm.cmd 和 npx.cmd 改為 npm 和 npx。
 
 ```powershell
@@ -138,7 +145,7 @@ npx.cmd wrangler deploy
 |---|---|
 | PowerShell 禁止執行指令碼 | 使用本頁的 npm.cmd 和 npx.cmd，無須改系統政策。 |
 | 找不到 package.json 或 dist | 進入含有 package.json 的資料夾，重跑第 2 步。 |
-| 測試出現 node:vm 或路徑亂碼 | 重新解壓縮到全英文路徑，例如 C:\wallet，再執行 npm.cmd ci 和建置。 |
+| 測試出現 node:vm 或路徑亂碼 | 將專案移至全英文路徑，例如 C:\wallet，再執行 npm.cmd ci 和建置。 |
 | 名稱衝突 | 若是自己之前架的同一份錢包，沿用原 ID。若要全新一套，把 wrangler.toml 頂端 name 與 database_name 改成新的英文名稱，指令中的 giftcard 也同步改名。保留 DB 綁定，改名後勿用寫死舊名稱的 npm run deploy。 |
 | 登入失敗或尚未設定密碼 | 核對 whoami 和 secret list。忘記密碼可重跑第 5 步，同時更新 SESSION_SECRET 使舊登入失效。 |
 | no such table 或 D1 找不到 | 確認 ID 不是全零、帳戶正確、binding 為 DB，重跑第 4 步的遠端 migration。 |
