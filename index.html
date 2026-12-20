@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>商品卡錢包｜操作展示</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:22px;max-width:480px;color:#191919;font:17px/1.5 system-ui}header,nav,.row{display:flex;justify-content:space-between;align-items:center;gap:8px}small,header{font-size:14px;color:#555}h1{font-size:29px;margin:26px 0 16px}button,input{font:inherit;padding:11px;border-radius:8px;border:1px solid #aaa;background:white;color:#111}button{cursor:pointer}input,.wide{width:100%;margin:7px 0 16px}.dark{background:#191919;color:white;border-color:#191919}article{padding:18px;background:#f3f3f3;border-radius:12px;margin:14px 0}strong{font-size:36px;display:block}svg{width:100%;display:block;margin:16px auto}p{margin:10px 0}.row{padding:12px 0;border-bottom:1px solid #ddd}#msg{color:#822;font-weight:bold}footer{margin-top:25px;border-top:1px solid #ddd;padding-top:12px}button:active{background:#777;color:white}
+</style><header>商品卡錢包　／　展示版<button onclick="resetAll()">重設</button></header><main></main><div id="msg" role="alert"></div><footer><small>僅供課堂操作，示範條碼無法付款。<br>資料存於此瀏覽器，餘額依手動紀錄計算。</small></footer>
+<script src="JsBarcode.all.min.js"></script><script>
+const main=document.querySelector('main'),key='demo-wallet-v1';
+let cards=[],memory=false;
+try{cards=JSON.parse(localStorage.getItem(key)||'[]')}catch{memory=true}
+function save(){try{localStorage.setItem(key,JSON.stringify(cards))}catch{memory=true}}
+function show(html){main.innerHTML=html;msg.textContent=memory?'瀏覽器限制儲存，本次資料只保留到關閉頁面。':'';scrollTo(0,0)}
+function resetAll(){if(confirm('清除全部示範卡和紀錄？')){cards=[];save();home()}}
+function bal(c){return c.face-c.log.reduce((a,x)=>a+x.amount,0)}
+function home(){show('<h1>我的商品卡</h1><article>合計餘額<strong>'+cards.reduce((a,c)=>a+bal(c),0)+' 元</strong>'+cards.length+' 張商品卡</article>'+cards.map((c,i)=>'<button class="wide row" onclick="detail('+i+')">商品卡 '+(i+1)+'<b>'+bal(c)+' 元　›</b></button>').join('')+'<button class="wide dark" onclick="add()">新增商品卡</button>')}
+const back='<button onclick="home()">‹ 卡片列表</button>';
+function add(){show(back+'<h1>新增商品卡</h1><label>面額（元）<input id="face" type="number" inputmode="numeric" value="500"></label><article>商品卡 '+(cards.length+1)+'<p>系統會產生兩組示範條碼。</p><small>不需輸入真實卡號</small></article><button class="dark wide" onclick="createCard()">儲存商品卡</button>')}
+function createCard(){let face=Number(document.querySelector('#face').value);if(!Number.isInteger(face)||face<1||face>99999){msg.textContent='請輸入 1 到 99999 元的整數';return}cards.push({face,log:[]});save();home()}
+function detail(i,mode=''){let c=cards[i];show(back+'<h1>商品卡 '+(i+1)+'</h1><article>目前餘額<strong>'+bal(c)+' 元</strong>面額 '+c.face+' 元</article><nav><button onclick="detail('+i+',\'code\')">顯示條碼</button><button class="dark" onclick="detail('+i+',\'pay\')">記錄消費</button></nav>'+(mode==='code'?'<p>上條碼</p><svg id="upper"></svg>下條碼<svg id="lower"></svg>':mode==='pay'?'<p><label>消費金額（元）<input id="amount" type="number" inputmode="numeric"></label><button class="wide dark" onclick="spend('+i+')">確認扣款</button></p>':'')+'<h3>消費紀錄</h3>'+(c.log.map(x=>'<div class="row"><small>'+new Date(x.time).toLocaleString('zh-TW')+'</small><b>−'+x.amount+' 元</b>餘 '+x.left+'</div>').join('')||'尚無消費'));if(mode==='code')for(let id of ['upper','lower'])JsBarcode('#'+id,'DEMO-'+(i+1)+'-'+id,{height:55,fontSize:16})}
+function spend(i){let c=cards[i],amount=Number(document.querySelector('#amount').value);if(!Number.isInteger(amount)||amount<=0||amount>bal(c)){msg.textContent='請輸入正整數，金額不能超過餘額';return}c.log.unshift({amount,left:bal(c)-amount,time:Date.now()});save();detail(i)}
+home()
+</script></html>
